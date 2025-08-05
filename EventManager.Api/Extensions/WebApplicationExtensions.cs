@@ -18,13 +18,9 @@ public static class WebApplicationExtensions
         
         foreach (var userData in _userData)
         {
-            if (await userManager.FindByEmailAsync(userData.email) is { } user)
-            {
-                await userManager.SetLockoutEnabledAsync(user, false);
-                continue;
-            }
-            
-            user = new IdentityUser(userData.name)
+            if (await userManager.FindByEmailAsync(userData.name) is not null) continue;
+
+            var user = new IdentityUser(userData.name)
             {
                 Email = userData.email,
                 LockoutEnabled = false,

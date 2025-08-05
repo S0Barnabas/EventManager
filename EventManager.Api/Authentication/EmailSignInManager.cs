@@ -6,7 +6,14 @@ namespace EventManager.Api.Authentication;
 
 public class EmailSignInManager : SignInManager<IdentityUser>
 {
-    public EmailSignInManager(UserManager<IdentityUser> userManager, IHttpContextAccessor contextAccessor, IUserClaimsPrincipalFactory<IdentityUser> claimsFactory, IOptions<IdentityOptions> optionsAccessor, ILogger<SignInManager<IdentityUser>> logger, IAuthenticationSchemeProvider schemes, IUserConfirmation<IdentityUser> confirmation) 
+    public EmailSignInManager(
+        UserManager<IdentityUser> userManager, 
+        IHttpContextAccessor contextAccessor, 
+        IUserClaimsPrincipalFactory<IdentityUser> claimsFactory, 
+        IOptions<IdentityOptions> optionsAccessor, 
+        ILogger<SignInManager<IdentityUser>> logger, 
+        IAuthenticationSchemeProvider schemes, 
+        IUserConfirmation<IdentityUser> confirmation) 
         : base(userManager, contextAccessor, claimsFactory, optionsAccessor, logger, schemes, confirmation)
     {
     }
