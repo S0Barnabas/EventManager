@@ -1,7 +1,9 @@
 using EventManager.Api.Authentication;
 using EventManager.Api.DTOs;
+using EventManager.Api.Exceptions;
 using EventManager.Api.Extensions;
 using EventManager.Api.Services;
+using EventManager.Api.Services.Interfaces;
 using EventManager.Database;
 using LanguageExt;
 using LanguageExt.Common;
@@ -12,7 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<EventManagerDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DBEventManager")));
 
-builder.Services.AddScoped<EventService>();
+builder.Services.AddScoped<IValidationService<EventDto, EventValidationResult>, EventValidationService>();
+builder.Services.AddScoped<IEventService, EventService>();
 
 builder.Services.AddAuthorization();
 builder.Services
@@ -48,39 +51,51 @@ app.MapIdentityApi<IdentityUser>().AddEndpointFilter(async (filter, next) =>
 var eventsRoute = app.MapGroup("/events");
 eventsRoute.RequireAuthorization();
 
-eventsRoute.MapGet("/", async (EventService service) =>
+eventsRoute.MapGet("/", async (IEventService service) =>
 {
     Option<List<EventDto>> dtosOption = await service.GetAll();
     return dtosOption.Match(Results.Ok, Results.NoContent);
 })
 .Produces<List<EventDto>>();
 
-eventsRoute.MapGet("/{id:int}", async (EventService service, int id) =>
+eventsRoute.MapGet("/{id:int}", async (IEventService service, int id) =>
 {
     Option<EventDto> dtoOption = await service.GetById(id);
     return dtoOption.Match(Results.Ok, Results.NotFound());
 })
 .Produces<EventDto>();
 
-eventsRoute.MapPost("/create", async (EventService service, EventDto dto) =>
+eventsRoute.MapPost("/create", async (IEventService service, EventDto dto) =>
 {
     Result<EventDto> dtoResult = await service.Create(dto);
     return dtoResult.Match(
         createdDto => Results.Created($"/events/{createdDto.Id}", createdDto), 
-        error => Results.BadRequest(error.Message));
+        error => error switch
+        {
+            EventValidationException e => Results.BadRequest(e.ErrorMessages),
+            _ => Results.BadRequest(error.Message)
+        });
 })
 .Produces<EventDto>()
-.Produces<string>();
+.Produces<string>()
+.Produces<IEnumerable<string>>();
 
-eventsRoute.MapPost("/update", async (EventService service, EventDto dto) =>
+eventsRoute.MapPost("/update", async (IEventService service, EventDto dto) =>
 {
     Result<EventDto> dtoResult = await service.Update(dto);
-    return dtoResult.Match(Results.Ok, error => Results.BadRequest(error.Message));
+    return dtoResult.Match(
+        Results.Ok, 
+        error => error switch
+        {
+            EventValidationException e => Results.BadRequest(e.ErrorMessages),
+            _ => Results.BadRequest(error.Message)
+        });
 })
 .Produces<EventDto>()
-.Produces<string>();
+.Produces<string>()
+.Produces<IEnumerable<string>>();
 
-eventsRoute.MapDelete("/{id:int}", async (EventService service, int id) => 
+eventsRoute.MapDelete("/{id:int}", async (IEventService service, int id) => 
 {
     Option<EventDto> dtoOption = await service.Delete(id);
     return dtoOption.Match(Results.Ok, Results.NotFound());
