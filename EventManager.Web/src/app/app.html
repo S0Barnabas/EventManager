@@ -1,0 +1,18 @@
+<main>
+  <header class="d-flex justify-content-between p-2 border-bottom border-dark-subtle">
+    <img class="logo" src="logo.png" alt="MXC Software"/>
+    @if (this.userService.currentUser()) {
+      <div>
+        <span class="d-block pb-1">{{ this.userService.currentUser() }}</span>
+        <div class="d-flex justify-content-end">
+          <button class="d-block btn btn-danger" (click)="logoutUser()">Log out</button>
+        </div>
+      </div>
+    }
+  </header>
+  <section class="d-flex justify-content-center p-5">
+    <router-outlet/>
+  </section>
+</main>
+
+

@@ -1,0 +1,24 @@
+<div class="border border-dark-subtle rounded p-3" style="width: 300px">
+  <form [formGroup]="loginForm" (submit)="submitLogin()">
+    <h2>Log in</h2>
+    <div class="mb-3">
+      <label for="email" class="form-label">E-Mail address</label>
+      <input id="email" type="email" class="form-control" formControlName="email" required/>
+      @if (email?.invalid && (email?.dirty || email?.touched)) {
+        @if (email!.hasError('required') || email!.hasError('email')) {
+          <span class="d-block pt-1">Please enter a valid email address!</span>
+        }
+      }
+    </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input id="password" type="password" class="form-control" formControlName="password" required/>
+      @if (password?.invalid && (password?.dirty || password?.touched)) {
+        @if (password!.hasError('required')) {
+          <span class="d-block pt-1">Please enter your password!</span>
+        }
+      }
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="(email?.invalid || password?.invalid)">Log in</button>
+  </form>
+</div>

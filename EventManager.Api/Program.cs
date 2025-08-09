@@ -20,7 +20,7 @@ builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddAuthorization();
 builder.Services
     .AddAuthentication()
-    .AddCookie(IdentityConstants.ApplicationScheme, options => options.LoginPath = new PathString("/login"));
+    .AddCookie(IdentityConstants.ApplicationScheme);
 
 builder.Services
     .AddIdentityCore<IdentityUser>(options =>
@@ -47,6 +47,15 @@ app.MapIdentityApi<IdentityUser>().AddEndpointFilter(async (filter, next) =>
         return Results.Forbid();
     return await next(filter);
 });
+
+app.MapGet("/user", (HttpContext httpContext) => Results.Ok(httpContext.User.Identity?.Name))
+    .RequireAuthorization();
+
+app.MapPost("/logout", async (HttpContext httpContext, SignInManager<IdentityUser> signInManager) =>
+{
+    await signInManager.SignOutAsync().ConfigureAwait(false);
+})
+.RequireAuthorization();
 
 var eventsRoute = app.MapGroup("/events");
 eventsRoute.RequireAuthorization();

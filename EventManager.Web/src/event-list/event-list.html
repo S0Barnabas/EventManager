@@ -1,0 +1,22 @@
+@if (events?.length) {
+  <button class="btn btn-primary">Add new event</button>
+  <table class="table table-striped border border-dark-subtle mt-3">
+    <thead>
+    <tr>
+      <th scope="col">Name</th>
+      <th scope="col">Place</th>
+      <th scope="col">Capacity</th>
+      <th scope="col">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (e of events; track e.id) {
+        <tr app-event-item [event]="e"></tr>
+      }
+    </tbody>
+  </table>
+}
+@else {
+  <button class="btn btn-primary">Create your first event</button>
+}
+
