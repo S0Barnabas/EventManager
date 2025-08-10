@@ -8,7 +8,21 @@ import {EventDto} from '../models/event-dto';
 export class EventService {
   private readonly http = inject(HttpClient)
 
-  public getEvents(){
-    return this.http.get<EventDto[]>('api/events', { observe: 'response' });
+  public getEvents(orderProperty: string, orderDirection: number, pageIndex: number, pageSize: number) {
+    return this.http.get<EventDto[]>(
+      'api/events',
+      {
+        observe: 'response',
+        params: {
+          op: orderProperty,
+          od: orderDirection,
+          pi: pageIndex,
+          ps: pageSize,
+        }
+      });
+  }
+
+  public getPageCount(pageSize: number) {
+    return this.http.get<number>(`api/events/pagecount/${pageSize}`);
   }
 }

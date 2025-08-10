@@ -1,3 +1,6 @@
+using Bogus;
+using EventManager.Database;
+using EventManager.Database.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace EventManager.Api.Extensions;
@@ -28,6 +31,31 @@ public static class WebApplicationExtensions
             await userManager.CreateAsync(user, userData.password);
         }
 
+        return app;
+    }
+
+    public static async Task<WebApplication> SeedEventData(this WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<EventManagerDbContext>();
+        
+        var eventsCount = dbContext.Events.Count();
+        
+        var faker = new Faker();
+
+        for (int i = eventsCount; i < 100; i++)
+        {
+            var entity = new Event
+            {
+                Name = faker.Lorem.Sentence(1, 3),
+                City = faker.Address.City(),
+                Country = faker.Address.Country(),
+                Capacity = faker.Random.Int(1, 100000)
+            };
+            
+            dbContext.Events.Add(entity);
+        }
+        await dbContext.SaveChangesAsync();
         return app;
     }
 }

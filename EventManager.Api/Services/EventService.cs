@@ -1,3 +1,4 @@
+using System.Reflection;
 using EventManager.Api.DTOs;
 using EventManager.Api.Exceptions;
 using EventManager.Api.Extensions;
@@ -11,6 +12,8 @@ namespace EventManager.Api.Services;
 
 public class EventService : IEventService
 {
+    private const BindingFlags _flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.IgnoreCase;
+    
     private readonly EventManagerDbContext _dbContext;
 
     private readonly IValidationService<EventDto, EventValidationResult> _validationService;
@@ -21,14 +24,36 @@ public class EventService : IEventService
         _validationService = validationService;
     }
 
-    public async Task<Option<List<EventDto>>> GetAll()
+    public async Task<Option<List<EventDto>>> GetAll(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 10)
     {
-        var entities = await _dbContext.Events
-            .AsNoTracking()
-            .Select(e => e.ToDto())
-            .ToListAsync();
+        var orderPropertyInfo = typeof(EventDto).GetProperty(orderProperty, _flags);
 
-        return entities.Count == 0 ? null : entities;
+        var entities = await _dbContext.Events.AsNoTracking().Select(e => e.ToDto()).ToListAsync();
+        
+        var page = orderDirection switch
+        {
+            1 => entities
+                .OrderBy(e => orderPropertyInfo == null ? e.Name : orderPropertyInfo.GetValue(e))
+                .Skip(pageIndex * pageSize)
+                .Take(pageSize)
+                .ToList(),
+            2 => entities
+                .OrderByDescending(e => orderPropertyInfo == null ? e.Name : orderPropertyInfo.GetValue(e))
+                .Skip(pageIndex * pageSize)
+                .Take(pageSize)
+                .ToList(),
+            _ => entities
+                .Skip(pageIndex * pageSize)
+                .Take(pageSize)
+                .ToList()
+        };
+
+        return page.Count == 0 ? null : page;
+    }
+
+    public async Task<int> GetPageCount(int pageSize)
+    {
+        return (int)Math.Ceiling(await _dbContext.Events.CountAsync() / (double)pageSize);
     }
 
     public async Task<Option<EventDto>> GetById(int id)

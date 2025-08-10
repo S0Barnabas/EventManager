@@ -1,5 +1,32 @@
 @if (events?.length) {
-  <button class="btn btn-primary">Add new event</button>
+  <div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-start">
+      <nav>
+        <ul class="pagination m-0">
+          <li class="page-item" [class.disabled]="pageIndex() == 0">
+            <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(pageIndex() - 1)">
+              <span>&laquo;</span>
+            </button>
+          </li>
+          @for (p of pages; track $index) {
+            <li class="page-item" [class.active]="pageIndex() == p">
+              <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(p)">{{ p + 1 }}</button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="pageIndex() == this.pages.length - 1">
+            <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(pageIndex() + 1)">
+              <span>&raquo;</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <div class="d-flex input-group px-2 align-items-start">
+        <span class="input-group-text rounded-0">Page size</span>
+        <input type="number" min="10" max="100" step="1" [value]="pageSize()" (change)="updatePageSize($event)" class="form-control rounded-0"/>
+      </div>
+    </div>
+    <button class="btn btn-primary rounded-0">Add new event</button>
+  </div>
   <table class="table table-striped border border-dark-subtle mt-3">
     <thead>
     <tr>
@@ -10,7 +37,7 @@
     </tr>
     </thead>
     <tbody>
-      @for (e of events; track e.id) {
+      @for (e of this.events; track e.id) {
         <tr app-event-item [event]="e"></tr>
       }
     </tbody>

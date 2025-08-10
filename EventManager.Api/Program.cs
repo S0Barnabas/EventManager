@@ -8,6 +8,7 @@ using EventManager.Database;
 using LanguageExt;
 using LanguageExt.Common;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,7 @@ builder.Services
 var app = builder.Build();
 
 await app.SeedUserData();
+await app.SeedEventData();
 
 app.UseHttpsRedirection();
 
@@ -60,12 +62,18 @@ app.MapPost("/logout", async (HttpContext httpContext, SignInManager<IdentityUse
 var eventsRoute = app.MapGroup("/events");
 eventsRoute.RequireAuthorization();
 
-eventsRoute.MapGet("/", async (IEventService service) =>
+eventsRoute.MapGet("/", async (IEventService service, 
+        [FromQuery(Name = "op")] string orderProperty = "name", 
+        [FromQuery(Name = "od")] int orderDirection = 0, 
+        [FromQuery(Name = "pi")] int pageIndex = 0, 
+        [FromQuery(Name = "ps")] int pageSize = 10) =>
 {
-    Option<List<EventDto>> dtosOption = await service.GetAll();
+    Option<List<EventDto>> dtosOption = await service.GetAll(orderProperty, orderDirection, pageIndex, pageSize);
     return dtosOption.Match(Results.Ok, Results.NoContent);
 })
 .Produces<List<EventDto>>();
+
+eventsRoute.MapGet("/pagecount/{pageSize:int}", async (IEventService service, int pageSize) => await service.GetPageCount(pageSize));
 
 eventsRoute.MapGet("/{id:int}", async (IEventService service, int id) =>
 {
