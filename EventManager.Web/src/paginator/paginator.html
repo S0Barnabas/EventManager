@@ -1,0 +1,25 @@
+<div class="d-flex justify-content-start">
+  <div class="d-flex input-group pe-2 align-items-start">
+    <span class="input-group-text rounded-0 border-dark-subtle">Page size</span>
+    <input type="number" min="10" max="100" step="1" [value]="pageSize()" (change)="updatePageSize($event)" class="form-control rounded-0 border-dark-subtle"/>
+  </div>
+  <nav>
+    <ul class="pagination m-0">
+      <li class="page-item" [class.disabled]="pageIndex() == 0">
+        <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(pageIndex() - 1)">
+          <span>&laquo;</span>
+        </button>
+      </li>
+      @for (p of pages; track $index) {
+        <li class="page-item" [class.active]="pageIndex() == p">
+          <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(p)">{{ p + 1 }}</button>
+        </li>
+      }
+      <li class="page-item" [class.disabled]="pageIndex() == this.pages.length - 1">
+        <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(pageIndex() + 1)">
+          <span>&raquo;</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>
