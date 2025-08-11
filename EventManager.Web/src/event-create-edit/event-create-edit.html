@@ -1,0 +1,67 @@
+<div class="d-flex justify-content-center p-5">
+  <div class="border border-dark-subtle rounded-0 p-3" style="width: 450px">
+    <form [formGroup]="eventForm()" (submit)="insertOrUpdate()">
+      <h2>{{ titleText() }}</h2>
+      <div class="mb-3">
+        <label for="name" class="form-label">Name</label>
+        <input id="name" type="text" placeholder="My event" [class.border-danger]="isInputInvalid('name')" class="form-control rounded-0" formControlName="name" required/>
+        @if (isInputInvalid('name')) {
+          <div class="d-flex flex-column text-nowrap">
+            @if (name.hasError('required')) {
+              <span class="text-danger-emphasis"><em>*</em>name is required</span>
+            }
+            @if (name.hasError('whiteSpace')) {
+              <span class="text-danger-emphasis"><em>*</em>name cannot be white space only</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="mb-3">
+        <label for="city" class="form-label">City</label>
+        <input id="city" type="text" placeholder="Budapest" [class.border-danger]="isInputInvalid('city')" class="form-control rounded-0" formControlName="city" required/>
+        @if (isInputInvalid('city')) {
+          <div class="d-flex flex-column text-nowrap">
+            @if (city.hasError('required')) {
+              <span class="text-danger-emphasis"><em>*</em>city name is required</span>
+            }
+            @if (city.hasError('whiteSpace')) {
+              <span class="text-danger-emphasis"><em>*</em>city name cannot be white space only</span>
+            }
+            @if (city.hasError('maxlength')) {
+              <span class="text-danger-emphasis"><em>*</em>city name cannot be longer than 100 characters</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="mb-3">
+        <label for="country" class="form-label">Country (optional)</label>
+        <input id="country" type="text" placeholder="Hungary" [class.border-danger]="isInputInvalid('country')" class="form-control rounded-0" formControlName="country"/>
+        @if (isInputInvalid('country')) {
+          <div class="d-flex flex-column text-nowrap">
+            @if (country.hasError('whiteSpace')) {
+              <span class="text-danger-emphasis"><em>*</em>country name cannot be white space only</span>
+            }
+            @if (country.hasError('minlength') || country.hasError('maxlength')) {
+              <span class="text-danger-emphasis"><em>*</em>country name must be between 4 and 128 characters long</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="mb-3">
+        <label for="capacity" class="form-label">Capacity (optional)</label>
+        <input id="capacity" type="number" min="1" [class.border-danger]="isInputInvalid('capacity')" class="form-control rounded-0" formControlName="capacity"/>
+        @if (isInputInvalid('capacity')) {
+          <div class="d-flex flex-column text-nowrap">
+            @if (capacity.hasError('min')) {
+              <span class="text-danger-emphasis"><em>*</em>the minimum capacity is 1 ppl</span>
+            }
+          </div>
+        }
+      </div>
+      <div class="d-flex justify-content-between">
+        <button class="btn btn-primary rounded-0" [routerLink]="['/events']">Cancel</button>
+        <button type="submit" class="btn btn-success rounded-0" [disabled]="isFormInvalid()">{{ submitText() }}</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -87,14 +87,9 @@ eventsRoute.MapPost("/create", async (IEventService service, EventDto dto) =>
     Result<EventDto> dtoResult = await service.Create(dto);
     return dtoResult.Match(
         createdDto => Results.Created($"/events/{createdDto.Id}", createdDto), 
-        error => error switch
-        {
-            EventValidationException e => Results.BadRequest(e.ErrorMessages),
-            _ => Results.BadRequest(error.Message)
-        });
+        error => Results.BadRequest((error as EventValidationException)?.ErrorMessages));
 })
 .Produces<EventDto>()
-.Produces<string>()
 .Produces<IEnumerable<string>>();
 
 eventsRoute.MapPost("/update", async (IEventService service, EventDto dto) =>

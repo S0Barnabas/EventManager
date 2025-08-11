@@ -3,9 +3,12 @@
     <img class="logo" src="logo.png" alt="MXC Software"/>
     @if (this.userService.currentUser()) {
       <div>
-        <span class="d-block pb-1"><b>{{ this.userService.currentUser() }}</b></span>
+        <span class="d-block pb-1"><b><i class="bi bi-person-fill"></i>{{ this.userService.currentUser() }}</b></span>
         <div class="d-flex justify-content-end">
-          <button class="d-block btn btn-danger rounded-0" (click)="logoutUser()">Log out</button>
+          <button class="d-block btn btn-danger rounded-0" (click)="logoutUser()">
+            <i class="bi bi-box-arrow-left"></i>
+            Log out
+          </button>
         </div>
       </div>
     }

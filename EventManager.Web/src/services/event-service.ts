@@ -26,7 +26,19 @@ export class EventService {
     return this.http.get<number>(`api/events/pagecount/${pageSize}`);
   }
 
+  public getEvent(id: number) {
+    return this.http.get<EventDto>(`api/events/${id}`);
+  }
+
+  public insertEvent(eventDto: EventDto) {
+    return this.http.post<EventDto | string[]>('api/events/create', eventDto);
+  }
+
+  public updateEvent(eventDto: EventDto) {
+    return this.http.post<EventDto | string | string[]>('api/events/update', eventDto);
+  }
+
   public deleteEvent(event: EventDto) {
-    return this.http.delete(`api/events/${event.id}`, {});
+    return this.http.delete<EventDto>(`api/events/${event.id}`, {});
   }
 }

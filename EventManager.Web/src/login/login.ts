@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import { UserService } from '../services/user-service';
 import { Router } from '@angular/router';
+import {passwordFormatValidator} from '../validators/custom';
 
 @Component({
   selector: 'app-login',
@@ -20,15 +21,18 @@ export class Login {
       Validators.required,
       Validators.email,
     ]),
-    password: new FormControl('', [ Validators.required ]),
+    password: new FormControl('', [
+      Validators.required,
+      passwordFormatValidator()
+    ]),
   });
 
   get email() {
-    return this.loginForm.get('email');
+    return this.loginForm.get('email')!;
   }
 
   get password() {
-    return this.loginForm.get('password');
+    return this.loginForm.get('password')!;
   }
 
   constructor() {
@@ -45,11 +49,22 @@ export class Login {
     });
   }
 
+  isFormInvalid() {
+    return this.email.invalid || this.password.invalid;
+  }
+
+  isInputInvalid(name: string) {
+    const control = this.loginForm.get('email');
+    if (!control) return false;
+
+    return control.invalid && (control.touched || control.dirty);
+  }
+
   submitLogin() {
     this.userService
       .login(this.loginForm.value.email ?? '', this.loginForm.value.password ?? '')
       .subscribe({
-        next: async (response) => {
+        next: response => {
           if (response.status === 200 && response.ok) {
             this.getUserName();
             return;

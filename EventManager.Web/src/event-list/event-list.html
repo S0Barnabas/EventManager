@@ -2,7 +2,7 @@
   @if (events.length) {
     <div class="d-flex flex-wrap justify-content-between gap-2">
       <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize"></app-paginator>
-      <button class="btn btn-primary rounded-0">Add new event</button>
+      <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
     </div>
     <div class="table-responsive border border-dark-subtle mt-3 border-bottom-0">
       <table class="table table-striped mb-0 prevent-select">
@@ -11,43 +11,19 @@
           <th scope="col" (click)="updateOrder('name')">
             Name
             @if (orderProperty() == 'name') {
-              @if (orderDirection() == 1) {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
-                  <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
-                </svg>
-              } @else if (orderDirection() == 2) {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
-                  <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
-                </svg>
-              }
+              <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
             }
           </th>
           <th scope="col" (click)="updateOrder('city')">
             Place
             @if (orderProperty() == 'city') {
-              @if (orderDirection() == 1) {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
-                  <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
-                </svg>
-              } @else if (orderDirection() == 2) {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
-                  <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
-                </svg>
-              }
+              <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
             }
           </th>
           <th scope="col" class="text-end" (click)="updateOrder('capacity')">
             Capacity
             @if (orderProperty() == 'capacity') {
-              @if (orderDirection() == 1) {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
-                  <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
-                </svg>
-              } @else if (orderDirection() == 2) {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
-                  <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
-                </svg>
-              }
+              <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
             }
           </th>
           <th scope="col" class="text-end">Actions</th>

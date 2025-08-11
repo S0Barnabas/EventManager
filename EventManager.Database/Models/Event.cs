@@ -12,7 +12,7 @@ public class Event
     public string Name { get; set; } = null!;
     
     [Required]
-    [StringLength(255)]
+    [StringLength(100)]
     public string City { get; set; } = null!;
     
     [StringLength(128)]

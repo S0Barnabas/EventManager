@@ -4,12 +4,14 @@ import {EventDto} from '../models/event-dto';
 import {EventItem} from '../event-item/event-item';
 import {Paginator} from '../paginator/paginator';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-event-list',
   imports: [
     EventItem,
-    Paginator
+    Paginator,
+    RouterLink
   ],
   templateUrl: './event-list.html',
   styleUrl: './event-list.scss'

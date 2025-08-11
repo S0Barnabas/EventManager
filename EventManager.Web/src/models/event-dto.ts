@@ -1,8 +1,8 @@
 export type EventDto =
 {
-    id: number | undefined;
+    id: number | null | undefined;
     name: string;
     city: string;
-    country: string | undefined;
-    capacity: number | undefined;
+    country: string | null | undefined;
+    capacity: number | null | undefined;
 }
