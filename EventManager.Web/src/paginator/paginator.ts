@@ -19,17 +19,15 @@ export class Paginator {
     effect(() => {
       this.eventService.getPageCount(this.pageSize()).subscribe(response => {
         let result: number[] = [];
-        for (let i = 0; i < response; i++) {
-          result.push(i);
-        }
+        for (let i = 0; i < response; i++) result.push(i);
         this.pages = result;
-        console.log(this.pages);
       });
     });
   }
 
   updatePageSize(size: Event) {
-    this.pageSize.set((size.target as HTMLInputElement).valueAsNumber);
+    let value = (size.target as HTMLInputElement).valueAsNumber;
+    this.pageSize.set(Math.max(10, Math.min(value, 100)));
   }
 
   setCurrentPage(index: number) {

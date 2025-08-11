@@ -1,24 +1,26 @@
-<div class="border border-dark-subtle rounded-0 p-3" style="width: 300px">
-  <form [formGroup]="loginForm" (submit)="submitLogin()">
-    <h2>Log in</h2>
-    <div class="mb-3">
-      <label for="email" class="form-label">E-Mail address</label>
-      <input id="email" type="email" class="form-control rounded-0" formControlName="email" required/>
-      @if (email?.invalid && (email?.dirty || email?.touched)) {
-        @if (email!.hasError('required') || email!.hasError('email')) {
-          <span class="d-block pt-1">Please enter a valid email address!</span>
+<section class="d-flex justify-content-center p-5">
+  <div class="border border-dark-subtle rounded-0 p-3" style="width: 300px">
+    <form [formGroup]="loginForm" (submit)="submitLogin()">
+      <h2>Log in</h2>
+      <div class="mb-3">
+        <label for="email" class="form-label">E-Mail address</label>
+        <input id="email" type="email" class="form-control rounded-0" formControlName="email" required/>
+        @if (email?.invalid && (email?.dirty || email?.touched)) {
+          @if (email!.hasError('required') || email!.hasError('email')) {
+            <span class="d-block pt-1">Please enter a valid email address!</span>
+          }
         }
-      }
-    </div>
-    <div class="mb-3">
-      <label for="password" class="form-label">Password</label>
-      <input id="password" type="password" class="form-control rounded-0" formControlName="password" required/>
-      @if (password?.invalid && (password?.dirty || password?.touched)) {
-        @if (password!.hasError('required')) {
-          <span class="d-block pt-1">Please enter your password!</span>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" class="form-control rounded-0" formControlName="password" required/>
+        @if (password?.invalid && (password?.dirty || password?.touched)) {
+          @if (password!.hasError('required')) {
+            <span class="d-block pt-1">Please enter your password!</span>
+          }
         }
-      }
-    </div>
-    <button type="submit" class="btn btn-primary rounded-0" [disabled]="(email?.invalid || password?.invalid)">Log in</button>
-  </form>
-</div>
+      </div>
+      <button type="submit" class="btn btn-primary rounded-0" [disabled]="(email?.invalid || password?.invalid)">Log in</button>
+    </form>
+  </div>
+</section>

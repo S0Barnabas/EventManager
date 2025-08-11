@@ -3,16 +3,14 @@
     <img class="logo" src="logo.png" alt="MXC Software"/>
     @if (this.userService.currentUser()) {
       <div>
-        <span class="d-block pb-1">{{ this.userService.currentUser() }}</span>
+        <span class="d-block pb-1"><b>{{ this.userService.currentUser() }}</b></span>
         <div class="d-flex justify-content-end">
           <button class="d-block btn btn-danger rounded-0" (click)="logoutUser()">Log out</button>
         </div>
       </div>
     }
   </header>
-  <section class="container p-5">
-    <router-outlet/>
-  </section>
+  <router-outlet/>
 </main>
 
 

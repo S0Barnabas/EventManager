@@ -25,4 +25,8 @@ export class EventService {
   public getPageCount(pageSize: number) {
     return this.http.get<number>(`api/events/pagecount/${pageSize}`);
   }
+
+  public deleteEvent(event: EventDto) {
+    return this.http.delete(`api/events/${event.id}`, {});
+  }
 }
