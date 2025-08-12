@@ -2,7 +2,7 @@
   @if (events().length) {
     @if (windowWidth() > 715) {
       <div class="d-flex flex-wrap justify-content-between gap-2">
-        <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize"></app-paginator>
+        <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize" [(itemDeleted)]="itemDeleted" ></app-paginator>
         <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
       </div>
       <div class="table-responsive border border-dark-subtle mt-3 border-bottom-0">
@@ -32,7 +32,7 @@
           </thead>
           <tbody>
             @for (e of events(); track e.id) {
-              <tr app-event-item [event]="e" (deleted)="loadEvents()"></tr>
+              <tr app-event-item [event]="e" (deleted)="handleItemDeleted()"></tr>
             }
           </tbody>
         </table>
@@ -59,7 +59,7 @@
         <button class="btn btn-primary rounded-0 align-self-end" [routerLink]="['/events/new']"><i class="bi bi-plus-lg"></i></button>
       </div>
       @for (e of events(); track e.id) {
-        <app-event-card-item [event]="e" (deleted)="loadEvents()"></app-event-card-item>
+        <app-event-card-item [event]="e" (deleted)="handleItemDeleted()"></app-event-card-item>
       }
     }
   }

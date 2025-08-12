@@ -26,6 +26,7 @@ export class EventList {
   private readonly cardLayoutWidth = 715;
 
   windowWidth = signal(window.innerWidth);
+  itemDeleted = signal(false);
 
   orderProperty = signal('');
   orderDirection = signal(0);
@@ -43,8 +44,16 @@ export class EventList {
       .getEvents(this.orderProperty(), this.orderDirection(), this.pageIndex(), this.pageSize())
       .subscribe(response => {
         if (response.status == 200 && response.ok) this.events.set(response.body ?? []);
-        console.log(this.events());
       });
+  }
+
+  handleItemDeleted() {
+    if (this.events().length == 1 && this.pageIndex() > 0) {
+      this.pageIndex.update(value => value > 0 ? value - 1 : 0);
+      this.itemDeleted.set(true);
+      return;
+    }
+    this.loadEvents();
   }
 
   updateOrder(propertyName: string) {

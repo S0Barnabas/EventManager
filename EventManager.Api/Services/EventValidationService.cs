@@ -36,10 +36,7 @@ public class EventValidationService : IValidationService<EventDto, EventValidati
         if (dto.City.Length is < 1 or > 100)
             errorMessages.Add("City name must be between 1 and 100 characters long!");
         
-        if (string.IsNullOrWhiteSpace(dto.Country))
-            errorMessages.Add("Country name must not be blank!");
-        
-        if (dto.Country?.Length is < 4 or > 128)
+        if (!string.IsNullOrWhiteSpace(dto.Country) && dto.Country.Length is < 4 or > 128)
             errorMessages.Add("Country name must be between 4 and 128 characters long!");
         
         if (dto.Capacity is < 1)

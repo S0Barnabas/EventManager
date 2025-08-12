@@ -36,6 +36,8 @@ builder.Services
     .AddApiEndpoints()
     .AddSignInManager<EmailSignInManager>();
 
+
+
 var app = builder.Build();
 
 await app.SeedUserData();

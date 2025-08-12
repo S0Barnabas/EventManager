@@ -11,8 +11,9 @@ import { HostListener } from "@angular/core";
 export class Paginator {
   private readonly eventService = inject(EventService);
 
-  pageIndex = model<number>(0);
-  pageSize = model<number>(10);
+  itemDeleted = model(false);
+  pageIndex = model(0);
+  pageSize = model(10);
 
   pageSliceLength = signal(10);
 
@@ -36,12 +37,24 @@ export class Paginator {
 
 
   constructor() {
+    this.getPageCount();
+    effect(() => this.getPageCount());
     effect(() => {
+      if (!this.itemDeleted()) return;
+
+      this.getPageCount();
+      this.itemDeleted.set(false);
+    });
+  }
+
+  private getPageCount() {
       this.eventService.getPageCount(this.pageSize()).subscribe(response => {
-        let result: number[] = [];
-        for (let i = 0; i < response; i++) result.push(i);
-        this.pages.set(result);
-      });
+      let result: number[] = [];
+      for (let i = 0; i < response; i++) result.push(i);
+      this.pages.set(result);
+
+      if (this.pageIndex() >= this.pages().length)
+        this.pageIndex.set(this.pages().length - 1);
     });
   }
 
@@ -51,8 +64,7 @@ export class Paginator {
   }
 
   setCurrentPage(index: number) {
-    if (index < 0 || index > this.pages().length - 1)
-      return;
+    if (index < 0 || index > this.pages().length - 1) return;
     this.pageIndex.set(index);
   }
 
