@@ -1,16 +1,21 @@
-import {Component, effect, inject, signal} from '@angular/core';
+import {Component, computed, effect, inject, signal} from '@angular/core';
 import {EventService} from '../services/event-service';
 import {EventDto} from '../models/event-dto';
 import {EventItem} from '../event-item/event-item';
 import {Paginator} from '../paginator/paginator';
 import {RouterLink} from '@angular/router';
+import {HostListener} from '@angular/core';
+import {EventCardItem} from '../event-card-item/event-card-item';
+import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-event-list',
   imports: [
     EventItem,
     Paginator,
-    RouterLink
+    RouterLink,
+    EventCardItem,
+    FormsModule
   ],
   templateUrl: './event-list.html',
   styleUrl: './event-list.scss'
@@ -18,10 +23,14 @@ import {RouterLink} from '@angular/router';
 export class EventList {
   private readonly eventService = inject(EventService);
 
+  private readonly cardLayoutWidth = 715;
+
+  windowWidth = signal(window.innerWidth);
+
   orderProperty = signal('');
   orderDirection = signal(0);
   pageIndex = signal(0);
-  pageSize = signal(10);
+  pageSize = signal(window.innerWidth <= this.cardLayoutWidth ? 0 : 10);
 
   events = signal<EventDto[]>([]);
 
@@ -34,6 +43,7 @@ export class EventList {
       .getEvents(this.orderProperty(), this.orderDirection(), this.pageIndex(), this.pageSize())
       .subscribe(response => {
         if (response.status == 200 && response.ok) this.events.set(response.body ?? []);
+        console.log(this.events());
       });
   }
 
@@ -45,5 +55,17 @@ export class EventList {
 
     this.orderProperty.set(propertyName);
     this.orderDirection.set(1);
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    if (this.windowWidth() <= this.cardLayoutWidth && window.innerWidth > this.cardLayoutWidth) {
+      this.pageSize.set(10);
+      this.pageIndex.set(0);
+    } else if (this.windowWidth() > this.cardLayoutWidth && window.innerWidth <= this.cardLayoutWidth) {
+      this.pageSize.set(0);
+      this.pageIndex.set(0);
+    }
+    this.windowWidth.set(window.innerWidth);
   }
 }

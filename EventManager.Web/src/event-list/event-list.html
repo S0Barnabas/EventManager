@@ -1,41 +1,67 @@
 <div class="py-5 d-flex flex-column justify-content-center" style="padding-left: 20%; padding-right: 20%">
   @if (events().length) {
-    <div class="d-flex flex-wrap justify-content-between gap-2">
-      <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize"></app-paginator>
-      <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
-    </div>
-    <div class="table-responsive border border-dark-subtle mt-3 border-bottom-0">
-      <table class="table table-striped mb-0 prevent-select">
-        <thead>
-        <tr>
-          <th scope="col" (click)="updateOrder('name')">
-            Name
-            @if (orderProperty() == 'name') {
-              <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
+    @if (windowWidth() > 715) {
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize"></app-paginator>
+        <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
+      </div>
+      <div class="table-responsive border border-dark-subtle mt-3 border-bottom-0">
+        <table class="table table-striped mb-0 prevent-select">
+          <thead>
+          <tr>
+            <th scope="col" (click)="updateOrder('name')">
+              Name
+              @if (orderProperty() == 'name') {
+                <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
+              }
+            </th>
+            <th scope="col" (click)="updateOrder('city')">
+              Place
+              @if (orderProperty() == 'city') {
+                <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
+              }
+            </th>
+            <th scope="col" class="text-end" (click)="updateOrder('capacity')">
+              Capacity
+              @if (orderProperty() == 'capacity') {
+                <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
+              }
+            </th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (e of events(); track e.id) {
+              <tr app-event-item [event]="e" (deleted)="loadEvents()"></tr>
             }
-          </th>
-          <th scope="col" (click)="updateOrder('city')">
-            Place
-            @if (orderProperty() == 'city') {
-              <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
-            }
-          </th>
-          <th scope="col" class="text-end" (click)="updateOrder('capacity')">
-            Capacity
-            @if (orderProperty() == 'capacity') {
-              <i [class]="orderDirection() == 1 ? 'bi bi-caret-up-fill' : orderDirection() == 2 ? 'bi bi-caret-down-fill' : ''"></i>
-            }
-          </th>
-          <th scope="col" class="text-end">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-          @for (e of events(); track e.id) {
-            <tr app-event-item [event]="e" (deleted)="loadEvents()"></tr>
-          }
-        </tbody>
-      </table>
-    </div>
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="d-flex mb-3 justify-content-between">
+        <div class="d-flex flex-column">
+          <label class="form-label" for="order-select">Order by</label>
+          <select [(ngModel)]="orderProperty" id="order-select" class="form-select border-dark-subtle rounded-0">
+            <option value="" [hidden]="orderProperty() != ''">None</option>
+            <option value="name">Name</option>
+            <option value="city">City</option>
+            <option value="capacity">Capacity</option>
+          </select>
+        </div>
+        <div class="d-flex flex-column">
+          <label class="form-label" for="order-select">Order</label>
+          <select [(ngModel)]="orderDirection" id="order-select" class="form-select border-dark-subtle rounded-0" [disabled]="orderProperty() == ''">
+            <option value="0">None</option>
+            <option value="1">Ascending</option>
+            <option value="2">Descending</option>
+          </select>
+        </div>
+        <button class="btn btn-primary rounded-0 align-self-end" [routerLink]="['/events/new']"><i class="bi bi-plus-lg"></i></button>
+      </div>
+      @for (e of events(); track e.id) {
+        <app-event-card-item [event]="e" (deleted)="loadEvents()"></app-event-card-item>
+      }
+    }
   }
   @else {
     <div class="d-flex justify-content-center">

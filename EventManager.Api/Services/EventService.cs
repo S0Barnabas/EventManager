@@ -24,30 +24,28 @@ public class EventService : IEventService
         _validationService = validationService;
     }
 
-    public async Task<Option<List<EventDto>>> GetAll(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 10)
+    public async Task<Option<List<EventDto>>> GetAll(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 0)
     {
         var orderPropertyInfo = typeof(EventDto).GetProperty(orderProperty, _flags);
 
         var entities = await _dbContext.Events.AsNoTracking().Select(e => e.ToDto()).ToListAsync();
         
-        var page = orderDirection switch
+        var orderedItems = orderDirection switch
         {
-            1 => entities
-                .OrderBy(e => orderPropertyInfo == null ? e.Name : orderPropertyInfo.GetValue(e))
-                .Skip(pageIndex * pageSize)
-                .Take(pageSize)
-                .ToList(),
-            2 => entities
-                .OrderByDescending(e => orderPropertyInfo == null ? e.Name : orderPropertyInfo.GetValue(e))
-                .Skip(pageIndex * pageSize)
-                .Take(pageSize)
-                .ToList(),
-            _ => entities
-                .Skip(pageIndex * pageSize)
-                .Take(pageSize)
-                .ToList()
+            1 => entities.OrderBy(e => orderPropertyInfo == null ? e.Name : orderPropertyInfo.GetValue(e)).ToList(),
+            2 => entities.OrderByDescending(e => orderPropertyInfo == null ? e.Name : orderPropertyInfo.GetValue(e)).ToList(),
+            _ => entities.ToList()
         };
 
+        var page = pageSize switch
+        {
+            > 0 => orderedItems
+                .Skip(pageIndex * pageSize)
+                .Take(pageSize)
+                .ToList(),
+            _ => orderedItems
+        };
+        
         return page.Count == 0 ? null : page;
     }
 
