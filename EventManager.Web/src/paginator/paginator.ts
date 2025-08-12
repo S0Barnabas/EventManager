@@ -1,5 +1,6 @@
-import {Component, effect, inject, model} from '@angular/core';
+import {Component, computed, effect, inject, model, signal} from '@angular/core';
 import {EventService} from '../services/event-service';
+import { HostListener } from "@angular/core";
 
 @Component({
   selector: 'app-paginator',
@@ -13,14 +14,33 @@ export class Paginator {
   pageIndex = model<number>(0);
   pageSize = model<number>(10);
 
-  pages: number[] = [];
+  pageSliceLength = signal(10);
+
+  pages = signal<number[]>([]);
+
+  pageSlice = computed<number[]>(() => {
+    if (this.pages().length <= this.pageSliceLength()) return this.pages();
+
+    if (this.pageSliceLength() == 1) return [this.pageIndex()];
+
+    const pageValue = this.pageIndex() + 1;
+
+    if (pageValue < this.pageSliceLength())
+      return this.pages().slice(0, this.pageSliceLength());
+
+    if (pageValue == this.pages().length)
+      return this.pages().slice(this.pages().length - this.pageSliceLength(), this.pages().length);
+
+    return this.pages().slice(pageValue - (this.pageSliceLength() - 1), pageValue + 1);
+  });
+
 
   constructor() {
     effect(() => {
       this.eventService.getPageCount(this.pageSize()).subscribe(response => {
         let result: number[] = [];
         for (let i = 0; i < response; i++) result.push(i);
-        this.pages = result;
+        this.pages.set(result);
       });
     });
   }
@@ -31,8 +51,17 @@ export class Paginator {
   }
 
   setCurrentPage(index: number) {
-    if (index < 0 || index > this.pages.length - 1)
+    if (index < 0 || index > this.pages().length - 1)
       return;
     this.pageIndex.set(index);
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    if (window.innerWidth * 0.8 >= 990) {
+      this.pageSliceLength.set(10);
+      return;
+    }
+    this.pageSliceLength.set(Math.max(1, (window.innerWidth - 835) / 44));
   }
 }

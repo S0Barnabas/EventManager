@@ -23,8 +23,7 @@ export class EventList {
   pageIndex = signal(0);
   pageSize = signal(10);
 
-  events = signal<EventDto[]>([])
-
+  events = signal<EventDto[]>([]);
 
   constructor() {
     effect(() => this.loadEvents());

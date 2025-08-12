@@ -10,12 +10,12 @@
           <span>&laquo;</span>
         </button>
       </li>
-      @for (p of pages; track $index) {
+      @for (p of pageSlice(); track $index) {
         <li class="page-item" [class.active]="pageIndex() == p">
           <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(p)">{{ p + 1 }}</button>
         </li>
       }
-      <li class="page-item" [class.disabled]="pageIndex() == this.pages.length - 1">
+      <li class="page-item" [class.disabled]="pageIndex() == this.pages().length - 1">
         <button class="page-link border-dark-subtle rounded-0" (click)="setCurrentPage(pageIndex() + 1)">
           <span>&raquo;</span>
         </button>
