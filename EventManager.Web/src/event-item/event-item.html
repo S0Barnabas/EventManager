@@ -1,11 +1,21 @@
-<ng-template #content let-modal>
+<ng-template #deleteWarning let-modal>
   <div class="modal-header">
-    <h4 class="modal-title" id="modal-basic-title">Are yo sure you want to delete the event '{{event().name}}'?</h4>
-    <button type="button" class="btn-close" tabindex="-1" (click)="modal.dismiss()"></button>
+    <h4 class="modal-title">Are yo sure you want to delete the event '{{event().name}}'?</h4>
+    <button class="btn-close" tabindex="-1" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-footer d-flex justify-content-between">
-    <button type="button" class="btn btn-outline-primary rounded-0" (click)="modal.dismiss()">Cancel</button>
-    <button type="button" class="btn btn-danger rounded-0" (click)="modal.close()">Delete</button>
+    <button class="btn btn-outline-primary rounded-0" (click)="modal.dismiss()">Cancel</button>
+    <button class="btn btn-danger rounded-0" (click)="modal.close()">Delete</button>
+  </div>
+</ng-template>
+
+<ng-template #deleteFailed let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">Could not delete event '{{ event().name }}'!</h4>
+    <button class="btn-close" tabindex="-1" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-footer d-flex justify-content-between">
+    <button class="btn btn-outline-primary rounded-0" (click)="modal.dismiss()">OK</button>
   </div>
 </ng-template>
 
@@ -17,7 +27,7 @@
     <i class="bi bi-pen"></i>
     Edit
   </button>
-  <button class="btn btn-outline-danger rounded-0 border-0" (click)="showDeleteModal(content)">
+  <button class="btn btn-outline-danger rounded-0 border-0" (click)="showDeleteModal(deleteWarning, deleteFailed)">
     <i class="bi bi-trash"></i>
     Delete
   </button>

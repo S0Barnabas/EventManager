@@ -38,7 +38,7 @@ export class EventService {
     return this.http.post<EventDto | string | string[]>('api/events/update', eventDto);
   }
 
-  public deleteEvent(event: EventDto) {
-    return this.http.delete<EventDto>(`api/events/${event.id}`, {});
+  public deleteEvent(id: number) {
+    return this.http.delete<EventDto>(`api/events/${id}`, {});
   }
 }

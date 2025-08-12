@@ -1,9 +1,10 @@
-import {Component, computed, inject, input, signal} from '@angular/core';
+import {Component, computed, inject, input, signal, TemplateRef} from '@angular/core';
 import {EventService} from '../services/event-service';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {EventDto} from '../models/event-dto';
 import {whiteSpaceValidator} from '../validators/custom';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-event-create-edit',
@@ -18,9 +19,13 @@ export class EventCreateEdit {
   private readonly eventService = inject(EventService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly modalService = inject(NgbModal);
 
   titleText = signal('Add a new event');
   submitText = signal('Add');
+  modalText = signal('Could not add event!');
+
+  lastError = signal<string[]>([]);
 
   event = signal<EventDto>({
     id: null,
@@ -60,6 +65,7 @@ export class EventCreateEdit {
           this.event.set(event);
           this.titleText.set('Update event information');
           this.submitText.set('Save');
+          this.modalText.set('Could not update event!');
         },
         error: async _ => {
           await this.router.navigateByUrl('/events');
@@ -95,7 +101,7 @@ export class EventCreateEdit {
     return control.invalid && (control.touched || control.dirty);
   }
 
-  insertOrUpdate() {
+  insertOrUpdate(operationFailed: TemplateRef<any>) {
     this.event.update(value => {
       value.name = this.eventForm().value.name!;
       value.city = this.eventForm().value.city!;
@@ -109,20 +115,22 @@ export class EventCreateEdit {
         next: async _ => {
           await this.router.navigateByUrl('/events');
         },
-        error: messages => {
-          console.log(messages);
+        error: error => {
+          console.log(error.error);
+          this.lastError.set(typeof error.error === 'string' ? [error.error] : error.error);
+          this.modalService.open(operationFailed);
         }
       });
       return;
     }
 
     this.eventService.insertEvent(this.event()).subscribe({
-      next: async res => {
-        console.log(res);
+      next: async _ => {
         await this.router.navigateByUrl('/events');
       },
-      error: messages => {
-        console.log(messages);
+      error: error => {
+        this.lastError.set(error.error);
+        this.modalService.open(operationFailed);
       }
     });
   }

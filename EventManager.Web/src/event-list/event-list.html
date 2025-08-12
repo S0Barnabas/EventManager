@@ -1,5 +1,5 @@
 <div class="p-5 d-flex flex-column justify-content-center">
-  @if (events.length) {
+  @if (events().length) {
     <div class="d-flex flex-wrap justify-content-between gap-2">
       <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize"></app-paginator>
       <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
@@ -30,8 +30,8 @@
         </tr>
         </thead>
         <tbody>
-          @for (e of this.events; track e.id) {
-            <tr app-event-item [event]="e" (deleted)="handleItemDeleted($event)"></tr>
+          @for (e of events(); track e.id) {
+            <tr app-event-item [event]="e" (deleted)="loadEvents()"></tr>
           }
         </tbody>
       </table>
@@ -39,7 +39,7 @@
   }
   @else {
     <div class="d-flex justify-content-center">
-      <button class="btn btn-primary rounded-0">Create your first event</button>
+      <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Create your first event</button>
     </div>
   }
 </div>

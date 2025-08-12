@@ -3,7 +3,6 @@ import {EventService} from '../services/event-service';
 import {EventDto} from '../models/event-dto';
 import {EventItem} from '../event-item/event-item';
 import {Paginator} from '../paginator/paginator';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {RouterLink} from '@angular/router';
 
 @Component({
@@ -24,14 +23,19 @@ export class EventList {
   pageIndex = signal(0);
   pageSize = signal(10);
 
-  events: EventDto[] = [];
+  events = signal<EventDto[]>([])
+
 
   constructor() {
-    effect(() => this.eventService
+    effect(() => this.loadEvents());
+  }
+
+  loadEvents() {
+    this.eventService
       .getEvents(this.orderProperty(), this.orderDirection(), this.pageIndex(), this.pageSize())
       .subscribe(response => {
-      if (response.status == 200 && response.ok) this.events = response.body ?? [];
-    }));
+        if (response.status == 200 && response.ok) this.events.set(response.body ?? []);
+      });
   }
 
   updateOrder(propertyName: string) {
@@ -42,11 +46,5 @@ export class EventList {
 
     this.orderProperty.set(propertyName);
     this.orderDirection.set(1);
-  }
-
-  handleItemDeleted(item: EventDto) {
-    let itemIndex = this.events.indexOf(item);
-    if (itemIndex == -1) return;
-    this.events.splice(itemIndex, 1);
   }
 }

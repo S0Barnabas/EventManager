@@ -17,6 +17,7 @@ export class EventItem {
   private readonly modalService = inject(NgbModal);
 
   event = input.required<EventDto>();
+  deleted = output();
 
   placeText = computed<string>(() => {
     if (!this.event().country) return this.event().city;
@@ -29,14 +30,14 @@ export class EventItem {
       : "Unlimited";
   });
 
-  deleted = output<EventDto>();
 
-  showDeleteModal(content: TemplateRef<any>) {
-    this.modalService.open(content).result.then(
+
+  showDeleteModal(deleteWarning: TemplateRef<any>, deleteFailed: TemplateRef<any>) {
+    this.modalService.open(deleteWarning).result.then(
       _ => {
-        this.eventService.deleteEvent(this.event()).subscribe({
-          next: _ => this.deleted.emit(this.event()),
-          error: error => console.log('error', error)
+        this.eventService.deleteEvent(this.event().id!).subscribe({
+          next: _ => this.deleted.emit(),
+          error: _ => this.modalService.open(deleteFailed)
         })
       });
   }

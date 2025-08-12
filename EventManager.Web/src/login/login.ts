@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import {Component, inject, TemplateRef} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import { UserService } from '../services/user-service';
 import { Router } from '@angular/router';
 import {passwordFormatValidator} from '../validators/custom';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-login',
@@ -15,6 +16,7 @@ import {passwordFormatValidator} from '../validators/custom';
 export class Login {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
+  private readonly modalService = inject(NgbModal);
 
   loginForm = new FormGroup({
     email: new FormControl('', [
@@ -54,13 +56,13 @@ export class Login {
   }
 
   isInputInvalid(name: string) {
-    const control = this.loginForm.get('email');
+    const control = this.loginForm.get(name);
     if (!control) return false;
 
     return control.invalid && (control.touched || control.dirty);
   }
 
-  submitLogin() {
+  submitLogin(loginFailedModal: TemplateRef<any>) {
     this.userService
       .login(this.loginForm.value.email ?? '', this.loginForm.value.password ?? '')
       .subscribe({
@@ -69,8 +71,8 @@ export class Login {
             this.getUserName();
             return;
           }
-          alert('Login failed');
-        }
+        },
+        error: _ => this.modalService.open(loginFailedModal)
       });
   }
 }
