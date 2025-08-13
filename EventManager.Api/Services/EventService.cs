@@ -83,17 +83,16 @@ public class EventService : IEventService
         
         return page.Count == 0 ? null : page;
     }
-
+    
     /// <summary>
-    /// Calculates and returns the page count based on the provided page size.
+    /// Counts the records in the Events table and returns the result.
     /// </summary>
-    /// <param name="pageSize">The number of elements in a page.</param>
-    /// <returns>A <see cref="Task"/>, the result of which is the number of pages.</returns>
-    public async Task<int> GetPageCount(int pageSize)
+    /// <returns>The number of records in the Events table.</returns>
+    public async Task<int> CountEvents()
     {
-        var pageCount = (int)Math.Ceiling(await _dbContext.Events.CountAsync() / (double)pageSize);
-        _logger.LogInformation("Page count is {pageCount} for page size {pageSize}", pageCount, pageSize);
-        return pageCount;
+        var eventCount = await _dbContext.Events.CountAsync();
+        _logger.LogInformation("Event count is {eventCount}", eventCount);
+        return eventCount;
     }
 
     /// <summary>

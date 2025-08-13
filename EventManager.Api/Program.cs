@@ -80,8 +80,7 @@ eventsRoute.MapGet("/", async (IEventService service,
 })
 .Produces<List<EventDto>>();
 
-//Api endpont that retrieves the page count based on the provided page size 
-eventsRoute.MapGet("/pagecount/{pageSize:int}", async (IEventService service, int pageSize) => await service.GetPageCount(pageSize));
+eventsRoute.MapGet("/count", async (IEventService service) => Results.Ok(await service.CountEvents()));
 
 //Api endpoint that retrieves an event based on the provided ID in the response body or a NotFound response
 eventsRoute.MapGet("/{id:int}", async (IEventService service, int id) =>

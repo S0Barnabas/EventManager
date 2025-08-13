@@ -16,12 +16,10 @@ export class EventItem {
   private readonly eventService = inject(EventService);
   private readonly modalService = inject(NgbModal);
 
-  deleteFailedModal = viewChild<TemplateRef<any>>('deleteFailed');
-
   isCardLayout = input.required<boolean>();
   event = input.required<EventDto>();
   deleteResult = computed(() => this.eventService.deleteResult());
-  deleted = output();
+  deleted = output<EventDto | null>();
 
   placeText = computed<string>(() => {
     if (!this.event().country) return this.event().city;
@@ -35,22 +33,25 @@ export class EventItem {
   });
 
   constructor() {
+    //Trigger item deletion handling
     effect(() => {
       const result = this.deleteResult();
       if (!result || result.handled) return;
 
+      //If this is an OkResult, fire event with null value
       if (result.handleOk()) {
-        this.deleted.emit();
+        this.deleted.emit(null);
         return;
       }
 
+      //Otherwise, handle the result and fire event with the DTO of the event that we have failed to delete
       result.handleError();
-      this.modalService.open(this.deleteFailedModal());
+      this.deleted.emit(this.event());
     });
   }
 
   //Displays a delete warning modal
-  showDeleteModal(deleteWarning: TemplateRef<any>, deleteFailed: TemplateRef<any>) {
+  showDeleteModal(deleteWarning: TemplateRef<any>) {
     this.modalService.open(deleteWarning).result.then(_ => this.eventService.deleteEvent(this.event().id!));
   }
 }

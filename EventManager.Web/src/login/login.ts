@@ -25,6 +25,7 @@ export class Login {
     ]),
     password: new FormControl('', [
       Validators.required,
+      Validators.minLength(6),
       passwordFormatValidator()
     ]),
   });
@@ -41,13 +42,14 @@ export class Login {
     this.getUserName();
   }
 
+  //Requests the username
   private getUserName() {
     this.userService.getUserName().subscribe({
       next: async (name) => {
         this.userService.currentUser.set(name);
-        await this.router.navigateByUrl('/events');
+        await this.router.navigate(['/events']); //OK -> Redirect to event list
       },
-      error: _ => this.userService.currentUser.set(undefined)
+      error: _ => this.userService.currentUser.set(undefined) //Error -> User is not logged in
     });
   }
 
@@ -55,6 +57,7 @@ export class Login {
     return this.email.invalid || this.password.invalid;
   }
 
+  //Finds a form control by name and returns if it is valid or not
   isInputInvalid(name: string) {
     const control = this.loginForm.get(name);
     if (!control) return false;
@@ -62,13 +65,14 @@ export class Login {
     return control.invalid && (control.touched || control.dirty);
   }
 
+  //Attempt to log in user. Show modal if login fails
   submitLogin(loginFailedModal: TemplateRef<any>) {
     this.userService
       .login(this.loginForm.value.email ?? '', this.loginForm.value.password ?? '')
       .subscribe({
         next: response => {
           if (response.status === 200 && response.ok) {
-            this.getUserName();
+            this.getUserName(); //Request username on successful login
             return;
           }
         },

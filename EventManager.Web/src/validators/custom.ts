@@ -11,7 +11,10 @@ export function whiteSpaceValidator(): ValidatorFn {
 export function passwordFormatValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const hasWhiteSpace = /\s/g.test(control.value);
-    const hasRequiredCharacters = /[a-zA-Z\d]/g.test(control.value);
+    const hasLowercase = /[a-z]/g.test(control.value);
+    const hasUppercase = /[A-Z]/g.test(control.value);
+    const hasDigit = /[0-9]/g.test(control.value);
+    const hasRequiredCharacters = hasLowercase && hasUppercase && hasDigit;
     return hasWhiteSpace || !hasRequiredCharacters ? { passwordFormat: { value: control.value } } : null;
   }
 }

@@ -21,7 +21,7 @@ export class App {
        next: (name) => this.userService.currentUser.set(name),
        error: async _ => {
          this.userService.currentUser.set(undefined);
-         await this.router.navigateByUrl('/login');
+         await this.router.navigate(['/login']);
        }
      });
    }
@@ -31,7 +31,7 @@ export class App {
        .subscribe({
          next: async _ => {
            this.userService.currentUser.set(undefined);
-           await this.router.navigateByUrl('/login')
+           await this.router.navigate(['/login'])
          }
        });
    }

@@ -1,11 +1,17 @@
 <div class="py-5 d-flex flex-column justify-content-center" style="padding-left: 20%; padding-right: 20%">
   @if (events().length) {
     @if (!isCardLayout()) {
-      <div class="d-flex flex-wrap justify-content-between gap-2">
-        <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize" [(itemDeleted)]="itemDeleted" ></app-paginator>
-        <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
+      <div class="d-flex flex-wrap justify-content-between">
+        <div class="d-flex justify-content-start prevent-select flex-wrap gap-2">
+          <div class="d-flex input-group align-items-start flex-nowrap" style="width: 180px">
+            <span class="input-group-text rounded-0 border-dark-subtle">Page size</span>
+            <input type="number" min="10" max="100" step="1" [value]="pageSize()" (change)="updatePageSize($event)"  class="form-control rounded-0 border-dark-subtle"/>
+          </div>
+          <ngb-pagination class="" [collectionSize]="collectionSize()" [pageSize]="this.pageSize()" [maxSize]="pageSlice()" [(page)]="pageNumber" [ellipses]="false" [rotate]="true"></ngb-pagination>
+        </div>
+        <button class="btn btn-primary rounded-0 align-self-start" [routerLink]="['/events/new']">Add new event</button>
       </div>
-      <div class="table-responsive border border-dark-subtle mt-3 border-bottom-0">
+      <div class="table-responsive border border-dark-subtle mt-0 border-bottom-0">
         <table class="table table-striped mb-0 prevent-select">
           <thead>
           <tr>
@@ -32,7 +38,7 @@
           </thead>
           <tbody>
             @for (e of events(); track e.id) {
-              <tr app-event-item [event]="e" [isCardLayout]="false" (deleted)="handleItemDeleted()"></tr>
+              <tr app-event-item [event]="e" [isCardLayout]="false" (deleted)="handleItemDeleted($event)"></tr>
             }
           </tbody>
         </table>
@@ -59,7 +65,7 @@
         <button class="btn btn-primary rounded-0 align-self-end" [routerLink]="['/events/new']"><i class="bi bi-plus-lg"></i></button>
       </div>
       @for (e of events(); track e.id) {
-        <div app-event-item [event]="e" [isCardLayout]="true" (deleted)="handleItemDeleted()" class="card border-dark-subtle rounded-0 mb-3"></div>
+        <div app-event-item [event]="e" [isCardLayout]="true" (deleted)="handleItemDeleted($event)" class="card border-dark-subtle rounded-0 mb-3"></div>
       }
     }
   }
@@ -69,3 +75,13 @@
     </div>
   }
 </div>
+
+<ng-template #deleteFailed let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">Could not delete event '{{ itemDeleteFailed()?.name }}'!</h4>
+    <button class="btn-close" tabindex="-1" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-footer d-flex justify-content-between">
+    <button class="btn btn-outline-primary rounded-0" (click)="modal.dismiss()">OK</button>
+  </div>
+</ng-template>

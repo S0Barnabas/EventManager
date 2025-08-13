@@ -27,17 +27,20 @@
         <label for="password" class="form-label">Password</label>
         <input id="password" type="password" [class.border-danger]="isInputInvalid('password')" class="form-control rounded-0" formControlName="password" required/>
         @if (isInputInvalid('password')) {
-          <div class="d-flex flex-column text-nowrap">
+          <div class="d-flex flex-column ">
+            @if (password.hasError('passwordFormat')) {
+              <span class="text-danger-emphasis"><em>*</em>password format must be valid</span>
+            }
             @if (password.hasError('required')) {
               <span class="text-danger-emphasis"><em>*</em>password is required</span>
             }
-            @else if (password.hasError('passwordFormat')) {
-              <span class="text-danger-emphasis"><em>*</em>password format must be valid</span>
+            @if (password.hasError('minlength')) {
+              <span class="text-danger-emphasis"><em>*</em>password must be at least 6 characters long</span>
             }
           </div>
         }
       </div>
-      <button type="submit" class="btn btn-primary rounded-0" [disabled]="(email.invalid || password.invalid)">Log in</button>
+      <button type="submit" class="btn btn-primary rounded-0" [disabled]="isFormInvalid()">Log in</button>
     </form>
   </div>
 </div>
