@@ -5,7 +5,6 @@ import {EventItem} from '../event-item/event-item';
 import {Paginator} from '../paginator/paginator';
 import {RouterLink} from '@angular/router';
 import {HostListener} from '@angular/core';
-import {EventCardItem} from '../event-card-item/event-card-item';
 import {FormsModule} from '@angular/forms';
 
 @Component({
@@ -14,7 +13,6 @@ import {FormsModule} from '@angular/forms';
     EventItem,
     Paginator,
     RouterLink,
-    EventCardItem,
     FormsModule
   ],
   templateUrl: './event-list.html',
@@ -25,7 +23,7 @@ export class EventList {
 
   private readonly cardLayoutWidth = 715;
 
-  windowWidth = signal(window.innerWidth);
+  isCardLayout = signal(window.innerWidth <= this.cardLayoutWidth);
   itemDeleted = signal(false);
 
   orderProperty = signal('');
@@ -33,29 +31,31 @@ export class EventList {
   pageIndex = signal(0);
   pageSize = signal(window.innerWidth <= this.cardLayoutWidth ? 0 : 10);
 
-  events = signal<EventDto[]>([]);
+  events = computed<EventDto[]>(() => {
+    const result = this.eventService.events()?.handleOk();
+    return result ?? [];
+  });
 
   constructor() {
-    effect(() => this.loadEvents());
+    effect(() => this.loadEvents()); //trigger event list update when order or page states change
   }
 
+  //Loads events into a signal
   loadEvents() {
-    this.eventService
-      .getEvents(this.orderProperty(), this.orderDirection(), this.pageIndex(), this.pageSize())
-      .subscribe(response => {
-        if (response.status == 200 && response.ok) this.events.set(response.body ?? []);
-      });
+    this.eventService.getEvents(this.orderProperty(), this.orderDirection(), this.pageIndex(), this.pageSize());
   }
 
   handleItemDeleted() {
+    //If the current page has only one element, and it is not the first page
     if (this.events().length == 1 && this.pageIndex() > 0) {
-      this.pageIndex.update(value => value > 0 ? value - 1 : 0);
-      this.itemDeleted.set(true);
-      return;
+      this.pageIndex.update(value => value > 0 ? value - 1 : 0); //Decrement the page index (if possible)
+      this.itemDeleted.set(true); //Notify the paginator that the last item of the active page is being deleted
+      return; //No need to call loadEvents(), the pageIndex signal update will trigger the effect set up in the constructor
     }
-    this.loadEvents();
+    this.loadEvents(); //If the page has more than one item, call loadEvents()
   }
 
+  //Updates the order property and direction when table layout is active
   updateOrder(propertyName: string) {
     if (this.orderProperty() == propertyName) {
       this.orderDirection.update(value => value == 2 ? 0 : value + 1);
@@ -66,15 +66,17 @@ export class EventList {
     this.orderDirection.set(1);
   }
 
+  //Handles switching between table and card layouts and item reloading.
   @HostListener('window:resize')
   onResize() {
-    if (this.windowWidth() <= this.cardLayoutWidth && window.innerWidth > this.cardLayoutWidth) {
+    if (this.isCardLayout() && window.innerWidth > this.cardLayoutWidth) {
       this.pageSize.set(10);
       this.pageIndex.set(0);
-    } else if (this.windowWidth() > this.cardLayoutWidth && window.innerWidth <= this.cardLayoutWidth) {
+      this.isCardLayout.set(false);
+    } else if (!this.isCardLayout() && window.innerWidth <= this.cardLayoutWidth) {
       this.pageSize.set(0);
       this.pageIndex.set(0);
+      this.isCardLayout.set(true);
     }
-    this.windowWidth.set(window.innerWidth);
   }
 }

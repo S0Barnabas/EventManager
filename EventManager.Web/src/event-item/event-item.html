@@ -19,16 +19,29 @@
   </div>
 </ng-template>
 
-<th scope="row" class="pb-0 text-nowrap" style="width: 350px;">{{ event().name }}</th>
-<td class="pb-0 text-nowrap"> {{ placeText() }} </td>
-<td class="pb-0 text-nowrap text-end">{{ capacityText() }}</td>
-<td class="p-0 text-nowrap" style="width: 0;">
-  <button class="btn btn-outline-primary rounded-0 border-0 border-end border-dark-subtle" [routerLink]="['/events', event().id]">
-    <i class="bi bi-pen"></i>
-    Edit
-  </button>
-  <button class="btn btn-outline-danger rounded-0 border-0" (click)="showDeleteModal(deleteWarning, deleteFailed)">
-    <i class="bi bi-trash"></i>
-    Delete
-  </button>
-</td>
+@if (isCardLayout()) {
+  <h5 class="card-header">{{ event().name }}</h5>
+  <div class="card-body">
+    <p class="card-text">Place: {{ placeText() }}</p>
+    <p class="card-text">Capacity: {{ capacityText() }}</p>
+  </div>
+  <div class="card-footer d-flex justify-content-between gap-2 px-2">
+    <button class="btn btn-outline-primary rounded-0" [routerLink]="['/events', event().id]"><i class="bi bi-pen"></i> Edit</button>
+    <button class="btn btn-outline-danger rounded-0" (click)="showDeleteModal(deleteWarning, deleteFailed)"><i class="bi bi-trash"></i> Delete</button>
+  </div>
+} @else {
+  <th scope="row" class="pb-0 text-nowrap" style="width: 350px;">{{ event().name }}</th>
+  <td class="pb-0 text-nowrap"> {{ placeText() }} </td>
+  <td class="pb-0 text-nowrap text-end">{{ capacityText() }}</td>
+  <td class="p-0 text-nowrap" style="width: 0;">
+    <button class="btn btn-outline-primary rounded-0 border-0 border-end border-dark-subtle" [routerLink]="['/events', event().id]">
+      <i class="bi bi-pen"></i>
+      Edit
+    </button>
+    <button class="btn btn-outline-danger rounded-0 border-0" (click)="showDeleteModal(deleteWarning, deleteFailed)">
+      <i class="bi bi-trash"></i>
+      Delete
+    </button>
+  </td>
+}
+

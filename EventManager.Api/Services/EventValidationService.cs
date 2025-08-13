@@ -3,17 +3,27 @@ using EventManager.Api.Services.Interfaces;
 
 namespace EventManager.Api.Services;
 
+/// <summary>
+/// Stores the result of an <see cref="EventDto"/> validation.
+/// </summary>
 public class EventValidationResult
 {
     public bool IsValid { get; }
     
     public List<string>? ErrorMessages { get; }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EventValidationResult"/> class, with the <c>IsValid</c> property set to <c>true</c>
+    /// </summary>
     public EventValidationResult()
     {
         IsValid = true;
     }
     
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EventValidationResult"/> class.
+    /// </summary>
+    /// <param name="errorMessages">The list of error messages to be stored in the result. If the list is empty, the <c>IsValid</c> property will be <c>true</c>, otherwise <c>false</c>.</param>
     public EventValidationResult(params List<string> errorMessages)
     {
         IsValid = errorMessages.Count == 0;
@@ -21,8 +31,16 @@ public class EventValidationResult
     }
 }
 
+/// <summary>
+/// Validates <see cref="EventDto"/> objects.
+/// </summary>
 public class EventValidationService : IValidationService<EventDto, EventValidationResult>
 {
+    /// <summary>
+    /// Validates the provided <see cref="EventDto"/> object and returns the result.
+    /// </summary>
+    /// <param name="dto">The <see cref="EventDto"/> to validate.</param>
+    /// <returns>An <see cref="EventValidationResult"/> object.</returns>
     public EventValidationResult Validate(EventDto dto)
     {
         var errorMessages = new List<string>();

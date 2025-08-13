@@ -17,9 +17,14 @@ export class Paginator {
 
   pageSliceLength = signal(10);
 
-  pages = signal<number[]>([]);
+  pages = computed<number[]>(() => {
+    let pageCount = this.eventService.pageCount()?.handleOk() ?? 0;
+    let result: number[] = [];
+    for (let i = 0; i < pageCount; i++) result.push(i);
+    return result;
+  });
 
-  pageSlice = computed<number[]>(() => {
+  pageSlice = computed(() => {
     if (this.pages().length <= this.pageSliceLength()) return this.pages();
 
     if (this.pageSliceLength() == 1) return [this.pageIndex()];
@@ -37,8 +42,11 @@ export class Paginator {
 
 
   constructor() {
-    this.getPageCount();
     effect(() => this.getPageCount());
+    effect(() => {
+      if (this.pageIndex() >= this.pages().length)
+        this.pageIndex.set(Math.max(0, this.pages().length - 1));
+    });
     effect(() => {
       if (!this.itemDeleted()) return;
 
@@ -48,14 +56,7 @@ export class Paginator {
   }
 
   private getPageCount() {
-      this.eventService.getPageCount(this.pageSize()).subscribe(response => {
-      let result: number[] = [];
-      for (let i = 0; i < response; i++) result.push(i);
-      this.pages.set(result);
-
-      if (this.pageIndex() >= this.pages().length)
-        this.pageIndex.set(this.pages().length - 1);
-    });
+    this.eventService.getPageCount(this.pageSize());
   }
 
   updatePageSize(size: Event) {

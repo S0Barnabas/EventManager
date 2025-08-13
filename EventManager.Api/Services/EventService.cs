@@ -11,22 +11,48 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventManager.Api.Services;
 
+/// <summary>
+/// Provides access to the Events table contents using <c>EventManagerDbContext</c>.
+/// </summary>
 public class EventService : IEventService
 {
-    private const BindingFlags _flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly | BindingFlags.IgnoreCase;
-    
     private readonly ILogger<EventService> _logger;
     private readonly EventManagerDbContext _dbContext;
     private readonly IValidationService<EventDto, EventValidationResult> _validationService;
     
-    public EventService(EventManagerDbContext dbContext,  IValidationService<EventDto, EventValidationResult> validationService, ILogger<EventService> logger)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EventService"/> class.
+    /// </summary>
+    /// <param name="dbContext">the database context to be used.</param>
+    /// <param name="validationService">the service that validates Create/Update operations.</param>
+    /// <param name="logger">the logger to be used.</param>
+    public EventService(EventManagerDbContext dbContext, IValidationService<EventDto, EventValidationResult> validationService, ILogger<EventService> logger)
     {
         _logger = logger;
         _dbContext = dbContext;
         _validationService = validationService;
     }
-
-    public async Task<Option<List<EventDto>>> GetAll(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 0)
+    
+    /// <summary>
+    /// Queries and returns <see cref="EventDto"/>s. Supports ordered/paginated queries.
+    /// </summary>
+    /// <param name="orderProperty">
+    /// The name of the property to order by.
+    /// <para>Accepted values: <c>name</c>,<c>country</c>,<c>capacity</c>. Other values will be ignored, and results will not be ordered.</para>
+    /// </param>
+    /// <param name="orderDirection">
+    /// The order direction.
+    /// <para>Accepted values: <c>0</c> (none), <c>1</c> (asc), <c>2</c> (desc). Other values will be ignored, and results will not be ordered.</para>
+    /// </param>
+    /// <param name="pageIndex">
+    /// The requested page index.
+    /// <para>This is how many times <c>pageSize</c> number of elements will be skipped. If <c>pageSize</c> is 0, this value will be ignored.</para>
+    /// </param>
+    /// <param name="pageSize">The page size (the maximum number of values to return).</param>
+    /// <returns>
+    /// A <see cref="Task"/>, the result of which is an <see cref="Option{T}"/> of <see cref="List{T}"/> of <see cref="EventDto"/>s.
+    /// </returns>
+    public async Task<Option<List<EventDto>>> GetEvents(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 0)
     {
         var entities = _dbContext.Events.AsNoTracking();
 
@@ -58,6 +84,11 @@ public class EventService : IEventService
         return page.Count == 0 ? null : page;
     }
 
+    /// <summary>
+    /// Calculates and returns the page count based on the provided page size.
+    /// </summary>
+    /// <param name="pageSize">The number of elements in a page.</param>
+    /// <returns>A <see cref="Task"/>, the result of which is the number of pages.</returns>
     public async Task<int> GetPageCount(int pageSize)
     {
         var pageCount = (int)Math.Ceiling(await _dbContext.Events.CountAsync() / (double)pageSize);
@@ -65,6 +96,11 @@ public class EventService : IEventService
         return pageCount;
     }
 
+    /// <summary>
+    /// Finds and returns an <see cref="EventDto"/> by its <c>Id</c>.
+    /// </summary>
+    /// <param name="id">The <c>Id</c> to search for.</param>
+    /// <returns>A <see cref="Task"/>, the result of which is an <see cref="Option{T}"/> of <see cref="EventDto"/>.</returns>
     public async Task<Option<EventDto>> GetById(int id)
     {
         _logger.LogInformation("Event with id={id} requested", id);
@@ -75,6 +111,16 @@ public class EventService : IEventService
         return entity?.ToDto();
     }
 
+    /// <summary>
+    /// Inserts an <see cref="Event"/> into the Events table, based on the provided <see cref="EventDto"/> if it passes validation.
+    /// </summary>
+    /// <param name="dto">The <see cref="EventDto"/> that will be used to create a new <see cref="Event"/> entity.</param>
+    /// <returns>
+    /// A <see cref="Task"/>, the result of which is a <see cref="Result{T}"/> of <see cref="EventDto"/>
+    /// <para>
+    /// If the operation fails, the <see cref="Result{T}"/> object will store an instance of <see cref="EventValidationException"/> as its value.
+    /// </para>
+    /// </returns>
     public async Task<Result<EventDto>> Create(EventDto dto)
     {
         var result = _validationService.Validate(dto);
@@ -93,6 +139,18 @@ public class EventService : IEventService
         return entity.ToDto();
     }
 
+    /// <summary>
+    /// Updates an <see cref="Event"/> in the Events table, based on the provided <see cref="EventDto"/> if it passes validation.
+    /// </summary>
+    /// <param name="dto">The <see cref="EventDto"/> that will be used to create a new <see cref="Event"/> entity.</param>
+    /// <returns>
+    /// A <see cref="Task"/>, the result of which is a <see cref="Result{T}"/> of <see cref="EventDto"/>
+    /// <para>
+    /// If the operation fails, the <see cref="Result{T}"/> object will store an instance of one of the following exceptions as its value:
+    /// <exception cref="EventNotFoundException">if the <c>Id</c> property of the <see cref="EventDto"/> does not match any records in the table.</exception>
+    /// <exception cref="EventValidationException">if the <see cref="EventDto"/> did not pass validation.</exception>
+    /// </para>
+    /// </returns>
     public async Task<Result<EventDto>> Update(EventDto dto)
     {
         if (await _dbContext.Events.FindAsync(dto.Id) is not { } entity)
@@ -115,6 +173,11 @@ public class EventService : IEventService
         return entity.ToDto();
     }
 
+    /// <summary>
+    /// Finds and removes an <see cref="EventDto"/> from the Events table by its <c>Id</c>.
+    /// </summary>
+    /// <param name="id">The <c>Id</c> to search for.</param>
+    /// <returns>A <see cref="Task"/>, the result of which is an <see cref="Option{T}"/> of <see cref="EventDto"/>.</returns>
     public async Task<Option<EventDto>> Delete(int id)
     {
         if (await _dbContext.Events.FindAsync(id) is not { } entity)

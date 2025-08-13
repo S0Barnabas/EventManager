@@ -6,7 +6,7 @@ namespace EventManager.Api.Services.Interfaces;
 
 public interface IEventService
 {
-    public Task<Option<List<EventDto>>> GetAll(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 0);
+    public Task<Option<List<EventDto>>> GetEvents(string orderProperty = "name", int orderDirection = 0, int pageIndex = 0, int pageSize = 0);
 
     public Task<int> GetPageCount(int pageSize);
     

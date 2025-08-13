@@ -17,7 +17,7 @@
 
 <div class="d-flex justify-content-center p-5">
   <div class="border border-dark-subtle rounded-0 p-3" style="width: 450px">
-    <form [formGroup]="eventForm()" (submit)="insertOrUpdate(operationFailed)">
+    <form [formGroup]="eventForm()" (submit)="insertOrUpdate()">
       <h2>{{ titleText() }}</h2>
       <div class="mb-3">
         <label for="name" class="form-label">Name</label>

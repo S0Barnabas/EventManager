@@ -1,5 +1,5 @@
 import {Component, inject, signal, WritableSignal} from '@angular/core';
-import {Router, RouterOutlet} from '@angular/router';
+import {NavigationStart, Router, RouterOutlet} from '@angular/router';
 import {UserService} from '../services/user-service';
 
 @Component({
@@ -13,7 +13,7 @@ export class App {
    private readonly router = inject(Router);
 
    constructor() {
-    this.getUserName();
+     this.getUserName();
    }
 
    private getUserName() {
@@ -32,8 +32,7 @@ export class App {
          next: async _ => {
            this.userService.currentUser.set(undefined);
            await this.router.navigateByUrl('/login')
-         },
-         error: _ => alert('Logout failed!'),
+         }
        });
    }
 }

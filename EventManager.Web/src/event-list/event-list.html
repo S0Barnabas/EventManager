@@ -1,6 +1,6 @@
 <div class="py-5 d-flex flex-column justify-content-center" style="padding-left: 20%; padding-right: 20%">
   @if (events().length) {
-    @if (windowWidth() > 715) {
+    @if (!isCardLayout()) {
       <div class="d-flex flex-wrap justify-content-between gap-2">
         <app-paginator [(pageIndex)]="pageIndex" [(pageSize)]="pageSize" [(itemDeleted)]="itemDeleted" ></app-paginator>
         <button class="btn btn-primary rounded-0" [routerLink]="['/events/new']">Add new event</button>
@@ -32,7 +32,7 @@
           </thead>
           <tbody>
             @for (e of events(); track e.id) {
-              <tr app-event-item [event]="e" (deleted)="handleItemDeleted()"></tr>
+              <tr app-event-item [event]="e" [isCardLayout]="false" (deleted)="handleItemDeleted()"></tr>
             }
           </tbody>
         </table>
@@ -59,7 +59,7 @@
         <button class="btn btn-primary rounded-0 align-self-end" [routerLink]="['/events/new']"><i class="bi bi-plus-lg"></i></button>
       </div>
       @for (e of events(); track e.id) {
-        <app-event-card-item [event]="e" (deleted)="handleItemDeleted()"></app-event-card-item>
+        <div app-event-item [event]="e" [isCardLayout]="true" (deleted)="handleItemDeleted()" class="card border-dark-subtle rounded-0 mb-3"></div>
       }
     }
   }

@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace EventManager.Api.Extensions;
 
+/// <summary>
+/// Declares extension methods for the <see cref="WebApplication"/> class.
+/// </summary>
 public static class WebApplicationExtensions
 {
     private static readonly (string name, string email, string password)[] _userData =
@@ -14,6 +17,11 @@ public static class WebApplicationExtensions
         ("User_3", "user3@eventmgr.com", "Password3")
     ];
     
+    /// <summary>
+    /// Inserts user data at runtime if no user data is currently stored in the database.
+    /// </summary>
+    /// <param name="app">The <see cref="IApplicationBuilder"/> instance this method extends.</param>
+    /// <returns>The <see cref="IApplicationBuilder"/>.</returns>
     public static async Task<WebApplication> SeedUserData(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
@@ -34,6 +42,11 @@ public static class WebApplicationExtensions
         return app;
     }
 
+    /// <summary>
+    /// Inserts randomly generated event data into the database at runtime in such a way, that the Events table will always contain at least 100 records.
+    /// </summary>
+    /// <param name="app">The <see cref="IApplicationBuilder"/> instance this method extends.</param>
+    /// <returns>The <see cref="IApplicationBuilder"/>.</returns>
     public static async Task<WebApplication> SeedEventData(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
